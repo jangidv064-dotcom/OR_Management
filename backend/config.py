@@ -3,6 +3,7 @@ import os
 
 from datetime import timedelta
 from dotenv import load_dotenv
+from sqlalchemy.engine import URL
 
 
 load_dotenv()
@@ -47,10 +48,29 @@ class Config:
         "or_management"
     )
 
-    SQLALCHEMY_DATABASE_URI = (
-        f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}"
-        f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    SQLALCHEMY_DATABASE_URI = URL.create(
+        "mysql+pymysql",
+        username=DB_USER,
+        password=DB_PASSWORD,
+        host=DB_HOST,
+        port=int(DB_PORT),
+        database=DB_NAME
     )
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    DB_SSL_CA = os.getenv("DB_SSL_CA")
+
+    SQLALCHEMY_ENGINE_OPTIONS = {}
+
+    if DB_SSL_CA:
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            "connect_args": {
+                "ssl_ca": DB_SSL_CA,
+                "ssl_verify_cert": True,
+                "ssl_verify_identity": True
+            }
+        }
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
