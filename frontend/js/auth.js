@@ -188,7 +188,7 @@ signupForm.addEventListener("submit", async event => {
 
     const password = document.getElementById("signupPassword").value;
 
-    const dob = document.getElementById("signupDob").value;
+    const confirmAge = document.getElementById("confirmAge").checked;
 
     const acceptTerms = document.getElementById("acceptTerms").checked;
 
@@ -203,12 +203,12 @@ signupForm.addEventListener("submit", async event => {
         return;
     }
 
-    // Check Date of Birth
+   // Check 18+ confirmation
 
-    if (!dob) {
+    if (!confirmAge) {
 
         showMessage(
-            "Date of birth is required."
+            "You must confirm that you are 18 years of age or older."
         );
 
         return;
@@ -241,7 +241,7 @@ signupForm.addEventListener("submit", async event => {
                 name: name,
                 email: email,
                 password: password,
-                date_of_birth: dob,
+                date_of_birth: confirmAge,
 
                 accept_terms: acceptTerms,
                 accept_privacy: acceptTerms

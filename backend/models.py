@@ -33,6 +33,17 @@ class User(db.Model):
         nullable=True
     )
 
+    age_confirmed = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+
+    age_confirmed_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
     terms_accepted = db.Column(
         db.Boolean,
         nullable=False,

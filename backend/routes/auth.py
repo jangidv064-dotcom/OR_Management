@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import datetime
 
 from flask import (
     Blueprint,
@@ -50,11 +50,7 @@ def user_to_dict(user):
         "name": user.name,
         "email": user.email,
         "is_admin": bool(user.is_admin),
-        "approval_status": user.approval_status,
-        "date_of_birth": (
-            user.date_of_birth.isoformat()
-            if user.date_of_birth else None
-        )
+        "approval_status": user.approval_status
     }
 
     
@@ -71,8 +67,8 @@ def register():
 
     name = str(data.get("name", "")).strip()
     email = str(data.get("email", "")).strip().lower()
-    dob_value = data.get("date_of_birth", "")
     password = data.get("password", "")
+    age_confirmed = data.get("age_confirmed")
     accept_terms = data.get("accept_terms")
     accept_privacy = data.get("accept_privacy")
 
@@ -103,33 +99,10 @@ def register():
         "error": password_error
     }), 400
 
-    if not isinstance(dob_value, str) or not dob_value:
+    if age_confirmed is not True:
         return jsonify({
-        "error": "Date of birth is required."
+        "error": "You must confirm that you are 18 years of age or older."
     }), 400
-
-    try:
-        dob = date.fromisoformat(dob_value)
-    except ValueError:
-        return jsonify({
-            "error": "Enter a valid date of birth."
-        }), 400
-
-    today = date.today()
-
-    if dob > today:
-        return jsonify({
-            "error": "Date of birth cannot be in the future."
-        }), 400
-
-    age = today.year - dob.year - (
-        (today.month, today.day) < (dob.month, dob.day)
-    )
-
-    if age < 18:
-        return jsonify({
-            "error": "You must be at least 18 years old to register."
-        }), 400
 
     if accept_terms is not True:
         return jsonify({
@@ -146,12 +119,17 @@ def register():
         user = User(
             name=name,
             email=email,
-            date_of_birth=dob,
             password_hash=generate_password_hash(password),
+
+            age_confirmed=True,
+            age_confirmed_at=datetime.utcnow(),
+
             is_admin=False,
             approval_status="pending",
+
             terms_accepted=True,
             privacy_accepted=True,
+
             terms_accepted_at=datetime.utcnow(),
             privacy_accepted_at=datetime.utcnow()
         )
