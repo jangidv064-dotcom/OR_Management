@@ -429,3 +429,32 @@ footer span {
 .terms-checkbox a:hover {
     text-decoration: underline;
 }
+/* ==============================
+   LEGAL LINKS
+============================== */
+
+.legal-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 18px;
+
+    font-size: 10px;
+}
+
+.legal-links a {
+    color: #06B6D4;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.legal-links a:hover {
+    color: #3B82F6;
+    text-decoration: underline;
+}
+
+.legal-links span {
+    color: #64748B;
+}
