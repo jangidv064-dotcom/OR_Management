@@ -185,14 +185,6 @@ class TrainEntry(db.Model):
         db.String(200)
     )
 
-    path_original_name = db.Column(
-        db.String(255)
-    )
-
-    path_storage_name = db.Column(
-        db.String(255)
-    )
-
     section_id = db.Column(
         db.Integer,
         db.ForeignKey("sections.id", ondelete="CASCADE"),

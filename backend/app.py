@@ -32,17 +32,6 @@ def create_app():
 
     app.config.from_object(Config)
 
-    app.config["PATH_UPLOAD_FOLDER"] = os.path.join(
-        app.root_path,
-        "uploads",
-        "paths"
-    )
-
-    os.makedirs(
-        app.config["PATH_UPLOAD_FOLDER"],
-        exist_ok=True
-    )
-
     db.init_app(app)
 
     app.register_blueprint(auth_bp)

@@ -562,163 +562,57 @@ function addSection(data = {}) {
     refreshIcons();
 }
 
-
 // ==========================================
-// TRAIN ENTRIES AND .PAT FILES
+// TRAIN ENTRIES
 // ==========================================
 
 function addEntry(card, data = {}) {
+
     const body = card.querySelector(".entries-body");
+
     const template = document.getElementById("entryTemplate");
+
     const fragment = template.content.cloneNode(true);
+
     const row = fragment.querySelector(".entry-row");
 
-    row.querySelector(".entry-train").value = data.train || "";
-    row.querySelector(".entry-time").value = data.time || "";
-    row.querySelector(".entry-info").value = data.info || "";
-    row.querySelector(".entry-consist").value = data.consist || "";
+    row.querySelector(".entry-train").value =
+        data.train || "";
 
-    const savedPath = data.pathFile || null;
+    row.querySelector(".entry-time").value =
+        data.time || "";
 
-    row.dataset.pathFile = JSON.stringify(savedPath);
+    row.querySelector(".entry-info").value =
+        data.info || "";
 
-    updatePathFileDisplay(row, savedPath);
+    row.querySelector(".entry-consist").value =
+        data.consist || "";
 
     body.appendChild(fragment);
 
     refreshIcons();
 }
-
-
-function updatePathFileDisplay(row, pathFile) {
-    const nameLabel = row.querySelector(".path-file-name");
-
-    // This class matches the latest index.html.
-    const downloadButton = row.querySelector(".path-download-button");
-
-    if (!nameLabel || !downloadButton) {
-        return;
-    }
-
-    if (pathFile && pathFile.name) {
-        nameLabel.textContent = pathFile.name;
-        downloadButton.hidden = false;
-    } else {
-        nameLabel.textContent = "No path selected";
-        downloadButton.hidden = true;
-    }
-}
-
-
-async function handlePathFileSelection(input) {
-    const file = input.files && input.files[0];
-
-    if (!file) {
-        return;
-    }
-
-    if (!file.name.toLowerCase().endsWith(".pat")) {
-        alert("Please select an Open Rails / MSTS .pat file.");
-        input.value = "";
-        return;
-    }
-
-    const row = input.closest(".entry-row");
-
-    try {
-        const content = await file.text();
-
-        const pathFile = {
-            name: file.name,
-            content: content
-        };
-
-        row.dataset.pathFile = JSON.stringify(pathFile);
-
-        updatePathFileDisplay(row, pathFile);
-
-    } catch (error) {
-        console.error("Could not read .pat file:", error);
-
-        alert("The selected path file could not be read.");
-
-        input.value = "";
-    }
-}
-
-
-function downloadPathFile(row) {
-    let pathFile;
-
-    try {
-        pathFile = JSON.parse(row.dataset.pathFile || "null");
-    } catch (error) {
-        pathFile = null;
-    }
-
-    if (!pathFile || typeof pathFile.content !== "string") {
-        alert("No saved path file is available for this train.");
-        return;
-    }
-
-    const blob = new Blob([pathFile.content], {
-        type: "text/plain;charset=utf-8"
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = pathFile.name || "activity-path.pat";
-
-    document.body.appendChild(link);
-
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-}
-
-
 // ==========================================
 // COLLECT ACTIVITY DATA
 // ==========================================
 
 function collectBuilder() {
-    const name = document.getElementById("activityName").value.trim();
-
-    if (!name) {
-        alert("Please enter an Activity Name.");
-
-        document.getElementById("activityName").focus();
-
-        return null;
-    }
-
     const sections = [...document.querySelectorAll(".section-card")].map(card => {
-        const entries = [...card.querySelectorAll(".entry-row")].map(row => {
-            let pathFile = null;
 
-            try {
-                pathFile = JSON.parse(row.dataset.pathFile || "null");
-            } catch (error) {
-                pathFile = null;
-            }
+        const entries = [...card.querySelectorAll(".entry-row")].map(row => {
 
             return {
                 train: row.querySelector(".entry-train").value.trim(),
                 time: row.querySelector(".entry-time").value.trim(),
                 info: row.querySelector(".entry-info").value.trim(),
-                consist: row.querySelector(".entry-consist").value.trim(),
-                pathFile: pathFile
+                consist: row.querySelector(".entry-consist").value.trim()
             };
 
         }).filter(entry =>
             entry.train ||
             entry.time ||
             entry.info ||
-            entry.consist ||
-            entry.pathFile
+            entry.consist
         );
 
         return {
@@ -739,7 +633,7 @@ function collectBuilder() {
     }
 
     return {
-        name: name,
+         name: document.getElementById("activityName").value.trim(),
         route: document.getElementById("routeName").value.trim(),
         day: document.getElementById("activityDay").value,
         sections: sections
@@ -1000,24 +894,6 @@ document.addEventListener("click", event => {
 
     if (addEntryButton) {
         addEntry(addEntryButton.closest(".section-card"));
-    }
-
-    // Matches the path-download-button class in index.html.
-    const downloadPathButton = event.target.closest(".path-download-button");
-
-    if (downloadPathButton) {
-        downloadPathFile(downloadPathButton.closest(".entry-row"));
-    }
-});
-
-
-// ==========================================
-// FILE INPUT EVENTS
-// ==========================================
-
-document.addEventListener("change", event => {
-    if (event.target.matches(".entry-path-file")) {
-        handlePathFileSelection(event.target);
     }
 });
 
