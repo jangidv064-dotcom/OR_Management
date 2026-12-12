@@ -241,7 +241,7 @@ signupForm.addEventListener("submit", async event => {
                 name: name,
                 email: email,
                 password: password,
-                date_of_birth: confirmAge,
+                age_confirmed: confirmAge,
 
                 accept_terms: acceptTerms,
                 accept_privacy: acceptTerms
